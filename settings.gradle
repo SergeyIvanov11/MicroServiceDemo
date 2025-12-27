@@ -1,1 +1,15 @@
 rootProject.name = 'MicroServiceDemo'
+
+include(
+        'infra:config-server',
+        'infra:gateway',
+        'infra:consul',
+        'services:employees-api',
+        'services:workstations-api'
+)
+
+project(':infra:config-server').projectDir = file('infra/config-server')
+project(':infra:consul').projectDir = file('infra/consul')
+project(':infra:gateway').projectDir = file('infra/gateway')
+project(':services:employees-api').projectDir = file('services/employees-api')
+project(':services:workstations-api').projectDir = file('services/workstations-api')

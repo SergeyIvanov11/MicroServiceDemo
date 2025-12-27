@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workstations-api
+  namespace: micro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workstations-api
+  template:
+    metadata:
+      labels:
+        app: workstations-api
+    spec:
+      containers:
+        - name: workstations-api
+          image: microservicedemo/workstations-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker

@@ -1,0 +1,56 @@
+plugins {
+    id 'org.springframework.boot' version '3.2.5'
+    id 'java'
+}
+
+springBoot {
+    mainClass = 'org.example.employees.EmployeesApiApplication'
+}
+
+group = 'microservicedemo'
+version = '0.0.1'
+
+dependencies {
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    implementation 'org.springframework.cloud:spring-cloud-starter-consul-discovery'
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+    // OpenTelemetry для бизнес-сервисов
+    implementation 'io.opentelemetry:opentelemetry-api:1.31.0'
+    implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+    // PostgreSQL
+    runtimeOnly 'org.postgresql:postgresql'
+    // Liquibase
+    implementation 'org.liquibase:liquibase-core'
+    implementation 'net.logstash.logback:logstash-logback-encoder:7.4'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+}
+
+bootJar {
+    mainClass = 'org.example.employees.EmployeesApiApplication'
+}
+bootBuildImage {
+    imageName = "microservicedemo/employees-api:latest"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+apply plugin: 'com.palantir.docker'
+
+docker {
+    name "microservicedemo/employees-api:latest"
+    files tasks.bootJar.outputs.files
+    buildArgs(['JAR_FILE': tasks.bootJar.archiveFileName.get()])
+}
+
+tasks.named('docker').configure {
+    dependsOn tasks.bootJar
+}

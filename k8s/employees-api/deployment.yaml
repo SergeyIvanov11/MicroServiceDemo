@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employees-api
+  namespace: micro
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: employees-api
+  template:
+    metadata:
+      labels:
+        app: employees-api
+    spec:
+      containers:
+        - name: employees-api
+          image: microservicedemo/employees-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker

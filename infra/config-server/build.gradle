@@ -1,0 +1,33 @@
+plugins {
+    id 'org.springframework.boot' version '3.2.5'
+}
+
+group = 'microservicedemo'
+version = '0.0.1'
+springBoot {
+    mainClass = 'org.example.configserver.ConfigServerApplication'
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.cloud:spring-cloud-config-server'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+}
+bootJar {
+    mainClass = 'org.example.configserver.ConfigServerApplication'
+}
+bootBuildImage {
+    imageName = "microservicedemo/config-server:latest"
+}
+
+apply plugin: 'com.palantir.docker'
+
+docker {
+    name "microservicedemo/config-server:latest"
+    files tasks.bootJar.outputs.files
+    buildArgs(['JAR_FILE': tasks.bootJar.archiveFileName.get()])
+}
+
+tasks.named('docker').configure {
+    dependsOn tasks.bootJar
+}

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-employees
+  namespace: micro
+spec:
+  selector:
+    app: postgres-employees
+  ports:
+    - port: 5432
+      targetPort: 5432

@@ -1,0 +1,71 @@
+version: "3.9"
+
+networks:
+  micro-net:
+
+services:
+
+  config-server:
+    image: microservicedemo/config-server:latest
+    ports:
+      - "8888:8888"
+    networks:
+      - micro-net
+
+  consul:
+    image: hashicorp/consul:1.17
+    ports:
+      - "8500:8500"
+    command: agent -server -bootstrap -ui -client=0.0.0.0
+    networks:
+      - micro-net
+
+  employees-api:
+    image: microservicedemo/employees-api:latest
+    depends_on:
+      - config-server
+      - consul
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - micro-net
+
+  workstations-api:
+    image: microservicedemo/workstations-api:latest
+    depends_on:
+      - config-server
+      - consul
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - micro-net
+
+  gateway:
+    image: microservicedemo/gateway:latest
+    ports:
+      - "8080:8080"
+    depends_on:
+      - employees-api
+      - workstations-api
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - micro-net
+
+  postgres-employees:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: employees
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - micro-net
+
+  postgres-workstations:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: workstations
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    networks:
+      - micro-net
